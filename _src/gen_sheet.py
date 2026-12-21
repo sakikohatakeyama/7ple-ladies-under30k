@@ -169,3 +169,78 @@ li p{{margin:0;font-size:12px;word-break:break-all}} .nm{{font-weight:700;font-s
 <main>{"".join(rows)}</main></body></html>'''
 open(OUT, 'w').write(doc)
 print(n, 'blocks', count_items, 'items')
+
+# ---- プレビュー（楽天コンテンツ風に実際に並べたもの）----
+pv = []
+i = 0
+while i < len(B):
+    kind, val = B[i]
+    if kind == 'cover':
+        pv.append('<img class="cover" src="banner/7ple-ladies-under30k_1600x900.jpg" alt="3万円以内で買える上品なレディース腕時計">')
+    elif kind == 'title':
+        pv.append(f'<h1>{e(val)}</h1>')
+    elif kind == 'h':
+        pv.append(f'<h2>{e(val)}</h2>')
+    elif kind == 'h2':
+        pv.append(f'<h3>{e(val)}</h3>')
+    elif kind == 'text':
+        paras = ''.join(f'<p>{e(x).replace(chr(10), "<br>")}</p>' for x in val.split('\n\n'))
+        paras = paras.replace('<p>■ ', '<p><b class="pt">').replace('<p>Q. ', '<p class="q"><b>Q. ')
+        # ■見出し・Q. の1行目を太字で閉じる
+        out = []
+        for seg in paras.split('</p>'):
+            if seg.startswith('<p><b class="pt">') or seg.startswith('<p class="q"><b>'):
+                seg = seg.replace('<br>', '</b><br>', 1)
+            out.append(seg)
+        pv.append('<div class="txt">' + '</p>'.join(out) + '</div>')
+    elif kind == 'button':
+        t, u = val
+        pv.append(f'<a class="btn" href="{u}" target="_blank" rel="noopener">{e(t)}</a>')
+    elif kind == 'item':
+        group = []
+        while i < len(B) and B[i][0] == 'item':
+            group.append(B[i][1]); i += 1
+        i -= 1
+        cards = []
+        for gid in group:
+            name, price, note = P[gid]
+            cards.append(f'<a class="card" href="{SHOP}{gid}/" target="_blank" rel="noopener"><span class="ph"><img src="{IMG.get(gid, "")}" alt="" loading="lazy"></span><span class="nm">{e(name)}</span><span class="pr">{price:,}<small>円</small></span><span class="nt">{e(note)}</span></a>')
+        pv.append(f'<div class="items n{len(group)}">{"".join(cards)}</div>')
+    i += 1
+
+preview = f'''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>プレビュー｜3万円以内で買える上品なレディース腕時計｜腕時計のななぷれ select shop</title>
+<style>
+*{{box-sizing:border-box}}
+body{{margin:0;background:#F2F2F2;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;color:#333;line-height:1.8;font-size:15px}}
+.note{{max-width:768px;margin:0 auto;padding:10px 16px;font-size:12px;color:#777}}
+article{{max-width:768px;margin:0 auto 60px;background:#fff;padding:0 0 40px}}
+.cover{{width:100%;display:block}}
+h1{{font-size:22px;line-height:1.5;margin:24px 20px 8px;font-weight:700}}
+.shop{{margin:0 20px 20px;font-size:12px;color:#888}}
+h2{{font-size:19px;margin:44px 20px 14px;padding:0 0 10px;border-bottom:2px solid #B4976A;font-weight:700;line-height:1.5}}
+h3{{font-size:16px;margin:28px 20px 8px;padding-left:10px;border-left:4px solid #C9A29A;font-weight:700;line-height:1.5}}
+.txt{{margin:0 20px}} .txt p{{margin:0 0 1em}}
+.txt .pt{{display:inline-block;margin-bottom:2px;color:#3A322C}}
+.txt .q b{{color:#8A6E45}}
+.items{{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 12px;margin:18px 20px 8px}}
+@media (min-width:700px){{.items.n4{{grid-template-columns:repeat(4,1fr)}} .items.n3{{grid-template-columns:repeat(3,1fr)}} .items.n2{{grid-template-columns:repeat(2,1fr)}} }}
+.card{{display:flex;flex-direction:column;text-decoration:none;color:#333}}
+.card .ph{{display:block;aspect-ratio:1;border:1px solid #eee;overflow:hidden;background:#fff}}
+.card img{{width:100%;height:100%;object-fit:cover;display:block}}
+.card .nm{{font-size:12.5px;line-height:1.5;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+.card .pr{{font-size:16px;font-weight:700;color:#BF0000;margin-top:4px}} .card .pr small{{font-size:12px}}
+.card .nt{{font-size:11.5px;color:#7A6E64;line-height:1.55;margin-top:4px}}
+.card:hover .nm{{text-decoration:underline}}
+.btn{{display:block;margin:24px 20px 0;padding:16px;text-align:center;background:#3A322C;color:#fff;text-decoration:none;font-weight:700;border-radius:4px}}
+</style></head><body>
+<p class="note">楽天コンテンツ（本文幅768px）の見え方を再現したプレビューです。商品名は短く整えたもので、実際の商品ブロックでは楽天の商品名・価格が自動で表示されます。灰色の文字は任意のひとこと。価格は2026年12月21日時点（税込）。</p>
+<article>
+{pv[0]}
+{pv[1]}
+<p class="shop">腕時計のななぷれ select shop</p>
+{"".join(pv[2:])}
+</article></body></html>'''
+open(os.path.join(HERE, '..', 'index.html'), 'w').write(preview)
+print('preview ok')

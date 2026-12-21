@@ -17,7 +17,10 @@ body{font-family:"Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased;co
 .bn::after{content:"";position:absolute;inset:32px;border:1px solid var(--gold-lt);pointer-events:none;z-index:5}
 
 .txt{position:absolute;left:112px;top:136px;width:700px;z-index:3}
-.logo img{height:46px;display:block}
+.logo{display:flex;align-items:center;gap:16px}
+.logo img{display:block;mix-blend-mode:multiply}
+.logo .i{height:54px}
+.logo .t{height:44px}
 .en{margin-top:58px;font-family:"Jost",sans-serif;font-weight:400;font-size:24px;letter-spacing:.36em;color:var(--gold)}
 .price{display:flex;align-items:flex-end;gap:18px;margin-top:22px;white-space:nowrap}
 .price .n{font-family:"Jost",sans-serif;font-weight:300;font-size:132px;line-height:.82;letter-spacing:-.01em;color:var(--ink)}
@@ -40,7 +43,7 @@ h1{margin-top:30px;font-size:58px;font-weight:700;line-height:1.38;letter-spacin
 <body>
 <div class="bn">
   <div class="txt">
-    <div class="logo"><img src="logo.png" alt="腕時計のななぷれ"></div>
+    <div class="logo"><img class="i" src="logo_icon.png" alt=""><img class="t" src="logo_text.png" alt="腕時計のななぷれ select shop"></div>
     <p class="en">ELEGANT WATCH SELECTION</p>
     <div class="price"><span class="n">30,000</span><span class="u">円以内で買える</span></div>
     <h1>上品なレディース腕時計</h1>
